@@ -185,7 +185,7 @@ p { margin: 0; }
 #tx-dialog[data-type="income"] .segmented-big .segmented-thumb { background: var(--income); }
 #tx-dialog[data-type="income"] .segmented-big button.is-active { color: #fff; }
 
-/* Tabs with a yellow line underneath, like the reference */
+/* Tabs with a yellow line underneath */
 .tabs, .segmented.underline {
   position: relative; display: flex; gap: 6px; padding: 0; border: 0; border-radius: 0; background: none;
   border-bottom: 1.5px solid var(--line-strong);
