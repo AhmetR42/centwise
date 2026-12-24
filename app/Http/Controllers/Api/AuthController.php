@@ -26,7 +26,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:60'],
             'email' => ['required', 'email', 'max:120', 'unique:users'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()->max(255)],
             'locale' => ['nullable', Rule::in(['en', 'nl'])],
         ]);
 
@@ -110,6 +110,11 @@ class AuthController extends Controller
 
     public function destroy(Request $request): Response
     {
+        // A stolen token alone must not be enough to delete a real account.
+        if (! $request->user()->is_demo) {
+            $request->validate(['password' => ['required', 'string', 'current_password:sanctum']]);
+        }
+
         $request->user()->tokens()->delete();
         $request->user()->delete();
 

@@ -12,7 +12,9 @@ COPY . .
 RUN composer dump-autoload --optimize --no-dev \
     && chmod +x docker/entrypoint.sh
 
-ENV PORT=8000
+ENV PORT=8000 \
+    APP_ENV=production \
+    APP_DEBUG=false
 EXPOSE 8000
 
 ENTRYPOINT ["docker/entrypoint.sh"]

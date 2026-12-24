@@ -11,14 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/app.css?v={{ filemtime(public_path('css/app.css')) }}">
-    <script>
-        // Apply the saved theme before the first paint to avoid a flash.
-        try {
-            const saved = JSON.parse(localStorage.getItem('centwise:prefs') || '{}');
-            document.documentElement.dataset.theme = saved.theme || 'light';
-            if (saved.motion === 'reduced') document.documentElement.dataset.motion = 'reduced';
-        } catch (e) {}
-    </script>
+    <script src="/js/theme.js?v={{ filemtime(public_path('js/theme.js')) }}"></script>
     <script type="module" src="/js/app.js?v={{ filemtime(public_path('js/app.js')) }}"></script>
 </head>
 <body>

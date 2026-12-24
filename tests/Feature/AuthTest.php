@@ -16,8 +16,8 @@ class AuthTest extends TestCase
         $response = $this->postJson('/api/v1/auth/register', [
             'name' => 'Sam',
             'email' => 'sam@example.com',
-            'password' => 'secret-password',
-            'password_confirmation' => 'secret-password',
+            'password' => 'secret-password-42',
+            'password_confirmation' => 'secret-password-42',
         ]);
 
         $response->assertCreated()
@@ -34,8 +34,8 @@ class AuthTest extends TestCase
         $this->postJson('/api/v1/auth/register', [
             'name' => 'Sanne',
             'email' => 'sanne@example.com',
-            'password' => 'secret-password',
-            'password_confirmation' => 'secret-password',
+            'password' => 'secret-password-42',
+            'password_confirmation' => 'secret-password-42',
             'locale' => 'nl',
         ])->assertCreated();
 
@@ -55,9 +55,9 @@ class AuthTest extends TestCase
 
     public function test_login_with_correct_and_wrong_password(): void
     {
-        User::factory()->create(['email' => 'sam@example.com', 'password' => 'secret-password']);
+        User::factory()->create(['email' => 'sam@example.com', 'password' => 'secret-password-42']);
 
-        $this->postJson('/api/v1/auth/login', ['email' => 'sam@example.com', 'password' => 'secret-password'])
+        $this->postJson('/api/v1/auth/login', ['email' => 'sam@example.com', 'password' => 'secret-password-42'])
             ->assertOk()
             ->assertJsonStructure(['token']);
 
@@ -107,14 +107,16 @@ class AuthTest extends TestCase
 
         $this->patchJson('/api/v1/me', ['currency' => 'XXX'])->assertUnprocessable();
 
-        $this->deleteJson('/api/v1/me')->assertNoContent();
+        $this->deleteJson('/api/v1/me')->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->deleteJson('/api/v1/me', ['password' => 'wrong'])->assertUnprocessable();
+        $this->deleteJson('/api/v1/me', ['password' => 'password'])->assertNoContent();
         $this->assertModelMissing($user);
     }
 
     public function test_logout_revokes_the_token(): void
     {
-        User::factory()->create(['email' => 'sam@example.com', 'password' => 'secret-password']);
-        $token = $this->postJson('/api/v1/auth/login', ['email' => 'sam@example.com', 'password' => 'secret-password'])->json('token');
+        User::factory()->create(['email' => 'sam@example.com', 'password' => 'secret-password-42']);
+        $token = $this->postJson('/api/v1/auth/login', ['email' => 'sam@example.com', 'password' => 'secret-password-42'])->json('token');
 
         $this->withToken($token)->postJson('/api/v1/auth/logout')->assertNoContent();
         $this->assertDatabaseCount('personal_access_tokens', 0);

@@ -91,8 +91,8 @@ class TransactionController extends Controller
                     fputcsv($out, [
                         $transaction->occurred_on->toDateString(),
                         $transaction->category->type->value,
-                        $transaction->category->name,
-                        $transaction->description,
+                        self::safeCell($transaction->category->name),
+                        self::safeCell($transaction->description),
                         number_format(($income ? 1 : -1) * $transaction->amount / 100, 2, '.', ''),
                     ], escape: '');
                 }
@@ -141,5 +141,19 @@ class TransactionController extends Controller
         }
 
         return $data;
+    }
+
+    /**
+     * Spreadsheet apps run cells that start with = + - @ (or a tab or
+     * carriage return) as formulas. Prefix those with a quote so an exported
+     * description can never run code on the computer that opens the file.
+     */
+    private static function safeCell(?string $value): ?string
+    {
+        if ($value !== null && $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }
